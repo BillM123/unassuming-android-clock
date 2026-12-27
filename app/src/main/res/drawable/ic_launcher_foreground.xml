@@ -1,0 +1,34 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Temporary, until the mascot is drawn. Also the monochrome layer, so one colour throughout. -->
+    <path
+        android:name="hat"
+        android:fillColor="#FFFFFF"
+        android:pathData="M44.5,40C45,29 45.5,25.5 48.5,24.5C51,23.8 52.5,26 54,26C55.5,26 57,23.8 59.5,24.5C62.5,25.5 63,29 63.5,40Z" />
+    <path
+        android:name="brim"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M34,33.5C38,39.5 46,41 54,41C62,41 70,39.5 74,33.5" />
+    <path
+        android:name="face"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:pathData="M36.8,46.95A21,21 0,1 0,71.2 46.95" />
+    <path
+        android:name="hours"
+        android:fillColor="#FFFFFF"
+        android:pathData="M64.02,52a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0zM65.9,59a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0zM64.02,66a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0zM58.9,71.12a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0zM51.9,73a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0zM44.9,71.12a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0zM39.78,66a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0zM37.9,59a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0zM39.78,52a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0z" />
+    <path
+        android:name="hands"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,51L54,59L60.5,59" />
+</vector>

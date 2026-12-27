@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        Stage 3. All three are needed together and none of them replaces another:
+
+        FOREGROUND_SERVICE              install-time, API 28+. The base permission.
+        FOREGROUND_SERVICE_SPECIAL_USE  install-time, API 34+. From 34 every foreground service must
+                                        declare a type *and* hold the matching permission. Nothing in
+                                        the official list describes timekeeping, so specialUse is the
+                                        honest choice (PLAN §5.2).
+        POST_NOTIFICATIONS              runtime, API 33+. Foreground services are not exempt: deny it
+                                        and the service still runs, the notification is simply never
+                                        seen. The app must stay correct in that state rather than
+                                        treating the notification as the source of truth.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+        Stage 5's goal alarms, which are one permission wearing two names across three API ranges
+        (PLAN §13.6). Both are declared because the split is by version, not by choice:
+
+        26–30                           neither exists; exact alarms are unrestricted.
+        SCHEDULE_EXACT_ALARM  31–32     granted at install but **user-revocable**, hence the
+                                        maxSdkVersion and hence canScheduleExactAlarms() being
+                                        checked on every arm rather than once.
+        USE_EXACT_ALARM       33+       granted at install, not revocable. Ignored below 33, so it
+                                        needs no floor to match the ceiling above. The app qualifies:
+                                        its core function is timers. Play would want that argued;
+                                        F-Droid does not care, the same footnote as specialUse.
+
+        Refused on 31–32, the scheduler falls back to an inexact alarm and records that it did, on
+        §13.6's grounds that inexact-and-labelled beats inexact-and-silent.
+    -->
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!--
+        The alarm clock's ring (PLAN §18.4.D step j).
+
+        USE_FULL_SCREEN_INTENT  install-time; from 34 the user can withdraw it, and Play grants it only
+                                to alarm and calling apps — which this is. Without it the ring is a
+                                heads-up notification instead of the screen over the lock screen.
+        VIBRATE                 install-time. The ring's channel is still, so the service shakes.
+    -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+        [s8b] Stage 8's screen tracker (PLAN §16).
+
+        RECEIVE_BOOT_COMPLETED                  install-time. A reboot stops the tracker (the one thing
+                                                the timestamp design cannot carry across), and this is
+                                                what lets it start a fresh run afterwards.
+        REQUEST_IGNORE_BATTERY_OPTIMIZATIONS    install-time, and only permits *asking*: the user still
+                                                answers the system's dialog. On a Xiaomi this exemption
+                                                is the main defence against the kills that would make
+                                                the tracker miss screen events (PLAN §5.1). Play
+                                                restricts it to apps whose core function needs it;
+                                                F-Droid does not.
+    -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!--
+        [s8i] PACKAGE_USAGE_STATS               special, granted by the user on the system's Usage
+                                                access page — declaring it only lets the app be listed
+                                                there. Optional: it lets a gap the tracker missed while
+                                                killed be rebuilt from Android's own screen events
+                                                (PLAN §16b.3); without it the gap stays unknown. Lint
+                                                calls it protected, which is true and beside the point
+                                                for a special-access permission, hence the ignore.
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!--
+        The apps that hand over a sound, for an alarm's "From an app" list. From API 30 an app sees
+        only the others it declares it means to ask; Android's own chooser for these, on MIUI, offered
+        only the system picker, so the app lists them itself.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="audio/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="vnd.android.cursor.dir/audio" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".StopwatchApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TimeVortex">
+
+        <!-- [perf] Lets a release build be profiled (CPU sampling, composition tracing) without
+             being debuggable, which would make it run like a debug build. -->
+        <profileable android:shell="true" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.TimeVortex">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!--
+                Where long-pressing the Quick Settings tile goes.
+
+                TileService has no onLongClick — the gesture belongs to the system, and the only say
+                an app gets is which activity it opens. Pointing it at the app itself is the least
+                surprising answer: long press means "show me more about this" on every other tile.
+
+                Deliberately not a no-UI activity that resets the stopwatch. That is technically
+                possible and would be the same mistake as putting reset on a notification swipe: a
+                completed run written to an append-only log, with no undo, off an exploratory gesture.
+                Reset from the shade belongs on its own tile, where it is labelled.
+            -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            The Quick Settings tile.
+
+            exported="true" is required and is not a hole: the *system* is what binds a TileService,
+            so it has to be reachable from outside the app. The permission attribute is what makes
+            that safe — BIND_QUICK_SETTINGS_TILE is held only by the system, so nothing else can bind
+            it. Omitting the permission is the actual mistake here, not the export.
+
+            Stage 6 wants one stopwatch per category, and there is no API for spawning tiles: each one
+            is a manifest component. More categories therefore mean more <service> entries pointing at
+            trivial subclasses, which is why StopwatchTileService is open and takes its id as a
+            property.
+        -->
+        <service
+            android:name=".tile.StopwatchTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stopwatch_notification"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!--
+            Holds the stopwatch notification up. specialUse because no typed foreground service
+            category describes timekeeping; the justification property is required from API 34 and
+            ignored below it.
+        -->
+        <service
+            android:name=".notification.StopwatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="@string/fgs_special_use_justification" />
+        </service>
+
+        <!-- An alarm ringing: its sound, and the notification that opens the ring screen. -->
+        <service
+            android:name=".notification.AlarmRingService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="@string/fgs_alarm_ring_justification" />
+        </service>
+
+        <!-- A countdown at zero ringing with its own sound. -->
+        <service
+            android:name=".notification.CountdownRingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="@string/fgs_countdown_ring_justification" />
+        </service>
+
+        <!--
+            The ring screen. Its own task, out of the recents, so finishing it goes back to whatever
+            was in front rather than into the app; over the lock screen, from code.
+        -->
+        <activity
+            android:name=".ui.alarm.AlarmRingActivity"
+            android:directBootAware="true"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.TimeVortex.Ring" />
+
+        <activity
+            android:name=".ui.alarm.RingPreviewActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.TimeVortex.RingPreview" />
+
+        <!--
+            The notification's buttons. Not exported: nothing outside the app has any business
+            starting or resetting the user's stopwatch, and every intent that reaches it names this
+            component explicitly.
+        -->
+        <receiver
+            android:name=".notification.ActionReceiver"
+            android:exported="false" />
+
+        <!--
+            Where a goal's alarm lands. Not exported: the only sender is this app's own scheduler, by
+            way of a PendingIntent naming this component, and an alert nothing can forge is worth
+            more than one anything can.
+        -->
+        <receiver
+            android:name=".alarm.GoalAlarmReceiver"
+            android:exported="false" />
+
+        <!--
+            The alarm clock's ring, and the system's word that time moved under it. Not exported,
+            for GoalAlarmReceiver's reason; the system broadcasts reach it anyway. TIME_SET and
+            TIMEZONE_CHANGED are among the few implicit broadcasts a manifest receiver still gets.
+
+            directBootAware, with LOCKED_BOOT_COMPLETED: after a reboot, before the first unlock, the
+            alarm clock rings from the snapshot kept in device storage (LockedAlarmClock), since the
+            database cannot be read until then. Only the alarm pieces are: the ring's service and
+            screen below. Nothing else in the app may run while locked, and StopwatchApp starts only
+            the locked alarm clock then.
+        -->
+        <receiver
+            android:name=".alarm.AlarmClockReceiver"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            [s8b] Restarts screen tracking after a reboot, if it was tracking when the phone went
+            down. Not exported: the boot broadcast comes from the system, which reaches it anyway.
+            The screen broadcasts themselves cannot be declared here at all — they are registered
+            at runtime, by ScreenDriver.
+        -->
+        <receiver
+            android:name=".screen.ScreenBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

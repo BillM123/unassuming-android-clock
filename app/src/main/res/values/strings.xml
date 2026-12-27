@@ -1,0 +1,506 @@
+<resources>
+    <string name="app_name">Clock+</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_reset">Reset</string>
+    <!-- The dual stopwatch's play/pause: it has no pause, only a handover (PLAN §12.1). -->
+    <string name="action_swap">Swap</string>
+
+    <!--
+        Separate from app_name on purpose: this line should follow what the notification is showing
+        rather than what the launcher icon is called.
+    -->
+    <string name="notification_title">Stopwatch</string>
+    <string name="notification_running">Running</string>
+    <string name="notification_paused">Paused at %1$s</string>
+    <!--
+        The stopwatch is running with its clock hidden (stage 7). The placeholder is filled with a
+        fixed "??:??" rather than a time — see OBSCURED_TIME. Static on purpose: the shade is
+        somewhere the user landed while doing something else, so nothing here should move.
+    -->
+    <string name="notification_running_obscured">Running · %1$s</string>
+    <string name="notification_restoring">Restoring…</string>
+    <!--
+        The dual stopwatch (PLAN §12.4). The system chronometer counts the member holding the baton,
+        so the only value written here is the other one's, which is frozen and therefore safe to draw
+        as static text — the notification is posted once per handover, not once per second.
+    -->
+    <string name="notification_pair_running">Running · other at %1$s</string>
+    <!--
+        The same line in reset mode (PLAN §12.2). Two strings rather than one with a swapped word,
+        because the tense is the difference: accumulated is where the other member stands *now*, reset
+        mode is the stretch it has already finished. Saying "at" over a finished stretch reads as a
+        running total and quietly reports the mode the user switched off.
+    -->
+    <string name="notification_pair_running_reset">Running · other rested %1$s</string>
+
+    <!-- Shown under the tile in the shade, and in the system's edit-tiles list. -->
+    <string name="tile_label">Stopwatch</string>
+
+    <!--
+        Channel name and description are what the user sees in the system notification settings, so
+        they describe the notification rather than the app. The name is visible under every posted
+        notification too, which is why it is short.
+    -->
+    <string name="channel_stopwatch_name">Running stopwatch</string>
+    <string name="channel_stopwatch_description">Shows the elapsed time while a stopwatch is running or paused. Silent, and never appears once the stopwatch is back at zero.</string>
+
+    <!--
+        Stage 5's alerts. Loud where the channel above is silent, and separate so that either can be
+        turned off without the other. The description says "keeps running" because that is the one
+        thing people will assume otherwise — a target that ended the run would be a timer.
+    -->
+    <string name="channel_goal_name">Goal reached</string>
+    <string name="channel_goal_description">Alerts when a running stopwatch reaches a target time you set. The stopwatch keeps running; nothing is paused or reset.</string>
+
+    <!--
+        The alert itself. The target is shown rather than the elapsed time, because the two are the
+        same number at this instant and only one of them is something the user chose — which is what
+        makes it safe to draw under a hidden clock, where it becomes "??:??" like every other surface.
+    -->
+    <string name="notification_goal_title">Goal reached</string>
+    <string name="notification_goal_text">Target %1$s</string>
+    <string name="notification_countdown_title">Countdown finished</string>
+    <string name="notification_countdown_text">%1$s is up</string>
+    <string name="action_stop">Stop</string>
+    <string name="notification_countdown_label">Countdown</string>
+    <string name="notification_countdown_running">Finishes at %1$s</string>
+    <string name="notification_countdown_paused">Paused, %1$s left</string>
+    <string name="notification_alarm_title">Alarm</string>
+    <string name="action_snooze">Snooze</string>
+    <string name="notification_missed_alarm_title">Missed alarm</string>
+    <string name="channel_missed_alarm_name">Missed alarms</string>
+    <string name="channel_missed_alarm_description">An alarm that went off with the phone switched off, or rang until it gave up. Silent.</string>
+    <string name="channel_next_alarm_name">Next alarm</string>
+    <string name="channel_next_alarm_description">The next alarm, from a day before it rings, with Dismiss to skip it. Silent.</string>
+    <string name="notification_next_alarm_title">Alarm %1$s</string>
+    <string name="notification_next_alarm_snoozed">Snoozed until %1$s</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="channel_alarm_ring_name">Alarm ringing</string>
+    <string name="channel_alarm_ring_description">An alarm going off, with Snooze and Stop. The sound is the alarm\'s own, on the alarm volume.</string>
+    <string name="channel_countdown_alarm_name">Countdown alarm</string>
+    <string name="channel_countdown_alarm_description">Rings when a countdown reaches zero, until you stop it. Uses the alarm volume, so it sounds with the ringer silenced.</string>
+    <string name="channel_countdown_ring_name">Countdown ringing</string>
+    <string name="channel_countdown_ring_description">A countdown at zero, with Stop and Add time. The sound is the countdown\'s own, chosen on its page, on the alarm volume.</string>
+
+    <!--
+        [s8b] The screen tracker (PLAN §16). The title is which side holds the baton, the system's
+        chronometer counts it, and the text is the other side's reading in the same words as the page.
+        The text pair follows the reset-mode tense rule (§12.15), like the pair's strings above.
+    -->
+    <string name="notification_screen_on">Screen on</string>
+    <string name="notification_screen_off">Screen off</string>
+    <string name="notification_screen_was_on">Screen was on for %1$s</string>
+    <string name="notification_screen_was_off">Screen was off for %1$s</string>
+    <string name="notification_screen_on_total">Screen on · %1$s in all</string>
+    <string name="notification_screen_off_total">Screen off · %1$s in all</string>
+    <!-- Stopping is a reset for the tracker (§16), which the word "stop" carries and "pause" would not. -->
+    <string name="action_stop_tracking">Stop tracking</string>
+    <string name="channel_screen_name">Screen tracking</string>
+    <string name="channel_screen_description">Shows how long the screen has been on or off while screen tracking runs. It has to stay while tracking, because it is what keeps the app able to notice the screen; turn tracking off on its page or in the app\'s settings to remove it.</string>
+    <!-- [s8j] -->
+    <string name="channel_screen_pop_up_name">Screen tracking, popping up</string>
+    <string name="channel_screen_pop_up_description">The screen tracking notification when \"Pop up on unlock\" is on. Pops up silently as the screen comes into use, showing how long it was off. Turn the setting off in the app to go back to the quiet channel.</string>
+
+    <!--
+        Required from API 34 for a specialUse foreground service: a human-readable justification for
+        why none of the typed categories fit. F-Droid does not review it; Google Play would.
+    -->
+    <string name="fgs_alarm_ring_justification">Plays a user-set alarm on the alarm stream until it is stopped or snoozed. No typed foreground service category describes an alarm going off.</string>
+    <string name="fgs_countdown_ring_justification">Plays the sound a user chose for a countdown on the alarm stream until it is stopped. No typed foreground service category describes a timer going off.</string>
+    <string name="fgs_special_use_justification">Keeps a user-started stopwatch visible and controllable while the app is closed. No typed foreground service category describes timekeeping.</string>
+
+    <!-- What each kind of page is called: in the dock, in Settings, and for a timer with no name. -->
+    <string name="page_clock">Clock</string>
+    <string name="page_alarm">Alarm</string>
+    <string name="page_stopwatch">Stopwatch</string>
+    <string name="page_countdown">Countdown</string>
+    <string name="page_pair">Dual stopwatch</string>
+    <string name="page_screen">Screen tracker</string>
+    <string name="page_egg">Staring contest</string>
+
+    <!-- Words shared by several pages. -->
+    <string name="action_start">Start</string>
+    <string name="action_set">Set</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_back">Back</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="settings_title">Settings</string>
+
+    <!-- The dock, as a screen reader says it. A timer's name then its kind; a kind, and which of its timers. -->
+    <string name="dock_named">%1$s, %2$s</string>
+    <string name="dock_place_in_kind">%1$s, %2$d of %3$d</string>
+    <string name="dock_show">Show timers</string>
+    <string name="dock_hide">Hide timers</string>
+
+    <!-- A timer's corner: the arrow that turns it over, and what is on its back. -->
+    <string name="corner_show_settings">Show settings</string>
+    <string name="corner_show_toggles">Show toggles</string>
+    <string name="corner_show_settings_description">Show the timer\'s settings</string>
+    <string name="corner_show_toggles_description">Show the timer\'s toggles</string>
+    <string name="name_open">Name</string>
+    <string name="name_close">Close name</string>
+    <string name="overview_all_timers">All timers</string>
+    <string name="overview_show_all">Show all timers</string>
+
+    <!--
+        The toggles every timer's corner may carry. Each has a short label under it and a longer
+        description for a screen reader, which says what pressing it does rather than what the state is.
+    -->
+    <string name="timer_show_notification">Show notification</string>
+    <string name="timer_hide_notification">Hide notification</string>
+    <string name="timer_show_notification_description">Show in the notifications</string>
+    <string name="timer_hide_notification_description">Keep out of the notifications</string>
+    <string name="timer_show_time">Show time</string>
+    <string name="timer_hide_time">Hide time</string>
+    <string name="timer_show_time_description">Show the time</string>
+    <string name="timer_hide_time_description">Hide the time</string>
+    <string name="timer_keep_awake">Keep screen awake</string>
+    <string name="timer_let_sleep">Let screen sleep</string>
+    <string name="timer_keep_awake_description">Keep the screen awake while running</string>
+    <string name="timer_let_sleep_description">Let the screen sleep</string>
+
+    <!-- The stopwatch's page. -->
+    <string name="stopwatch_show_laps">Show laps</string>
+    <string name="stopwatch_show_goals">Show goals</string>
+    <string name="stopwatch_show_list">Show the list</string>
+    <string name="stopwatch_hide_list">Hide the list</string>
+    <string name="tracker_show_totals">Show the totals</string>
+    <string name="tracker_hide_totals">Hide the totals</string>
+    <string name="stopwatch_lap">Lap</string>
+    <string name="stopwatch_lap_number">Lap %1$d</string>
+    <!-- Under the clock: the next target, as a time. -->
+    <string name="stopwatch_next_goal">Next %1$s</string>
+
+    <!-- Goals: the list, and the sheet that sets one. -->
+    <string name="goal_add">Add a goal</string>
+    <string name="goal_edit">Edit this goal</string>
+    <string name="goal_delete">Delete this goal</string>
+    <string name="goal_reached">Reached</string>
+    <string name="goal_not_reached">Not reached yet</string>
+    <string name="goal_picker_title">Alert me at</string>
+
+    <!-- The countdown's page. The amounts filled in are the app's short forms: "30s", "+1m", "1:30". -->
+    <string name="countdown_picker_title">Count down from</string>
+    <string name="countdown_custom_step_title">Custom increment</string>
+    <string name="countdown_set_time">Set the time</string>
+    <string name="countdown_ring_until_stopped">Ring until stopped</string>
+    <string name="countdown_alert_once">Alert once</string>
+    <string name="countdown_alert_once_description">Alert once at zero</string>
+    <string name="countdown_add">Add %1$s</string>
+    <string name="countdown_add_step_open">Time to add</string>
+    <string name="countdown_add_step_close">Close time to add</string>
+    <string name="countdown_add_step_custom">Custom time to add</string>
+    <string name="countdown_add_step_custom_set">Custom, %1$s</string>
+
+    <!--
+        The dual stopwatch's page. "Rested" against "Resting" is the same tense rule the pair's
+        notification strings follow: a finished stretch, against a total still standing.
+    -->
+    <string name="pair_resting">Resting · %1$s</string>
+    <string name="pair_rested">Rested · %1$s</string>
+    <string name="pair_reset_both">Reset both</string>
+    <string name="pair_pause_both">Pause both</string>
+    <string name="pair_show_stretch">Show this stretch</string>
+    <string name="pair_show_total">Show running total</string>
+    <string name="pair_showing_stretch">Showing this stretch only</string>
+    <string name="pair_showing_total">Showing the running total</string>
+    <string name="pair_target_set">Set a target</string>
+    <string name="pair_target_change">Change target</string>
+    <string name="pair_target_set_description">Set a target share for the first</string>
+    <string name="pair_target_change_description">Change the first\'s target share</string>
+    <string name="pair_target_title">First, at least</string>
+    <string name="pair_target_per_hour">%1$d min of every hour</string>
+
+    <!-- The screen tracker's page. Its resting line under the clock is the notification's own strings. -->
+    <string name="action_start_tracking">Start tracking</string>
+    <string name="tracker_pop_up">Pop up on unlock</string>
+    <string name="tracker_pop_up_stop">Stop popping up</string>
+    <string name="tracker_pop_up_stop_description">Stop popping up on unlock</string>
+    <string name="tracker_count_lit">Count lit screen</string>
+    <string name="tracker_count_unlocks">Count unlocks only</string>
+    <string name="tracker_count_lit_description">Count a lit screen as use</string>
+    <string name="tracker_count_unlocks_description">Count only unlocks as use</string>
+    <string name="tracker_off_goal_title">Screen off each day</string>
+    <!-- Under the goal's wheels, for a range with time nothing measured: the goal over what was measured, then the gap. -->
+    <string name="tracker_off_goal_adjusted">This range: ≈ %1$s, since %2$s wasn\'t tracked</string>
+    <string name="tracker_off_goal">Off goal</string>
+    <string name="tracker_off_goal_set">Set an off goal</string>
+    <string name="tracker_off_goal_change">Change the screen-off goal</string>
+    <string name="tracker_turned_on">Turned on</string>
+    <plurals name="tracker_turned_on_times">
+        <item quantity="one">once</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+
+    <!-- The range the tracker's totals are read over: the panel's heading, the strip's chips, the calendar. -->
+    <string name="tracker_range_open">Range</string>
+    <string name="tracker_range_close">Close range</string>
+    <string name="tracker_range_today">Today</string>
+    <string name="tracker_range_this_week">This week</string>
+    <string name="tracker_range_this_month">This month</string>
+    <string name="tracker_range_none">None</string>
+    <string name="tracker_range_week">Week</string>
+    <string name="tracker_range_month">Month</string>
+    <string name="tracker_range_custom">Custom</string>
+    <!-- One letter each, for a chip too narrow for a word: day, week, month. -->
+    <string name="tracker_range_day_initial">D</string>
+    <string name="tracker_range_week_initial">W</string>
+    <string name="tracker_range_month_initial">M</string>
+    <string name="tracker_range_none_description">No usage shown</string>
+    <string name="tracker_range_custom_description">Custom range</string>
+    <string name="tracker_range_custom_set">Custom, %1$s</string>
+    <string name="tracker_calendar_earlier">Earlier month</string>
+    <string name="tracker_calendar_later">Later month</string>
+    <string name="tracker_calendar_first">Tap the first day, then the last</string>
+    <string name="tracker_calendar_last">Now the last day</string>
+
+    <!-- Settings. Each switch has a title and a line or two under it saying what it changes. -->
+    <string name="settings_pages_title">Pages</string>
+    <string name="settings_pages_description">What the dock shows, in this order. Drag the handle to move a page. Switching one off pauses what it was running.</string>
+    <string name="settings_usage_access_title">Fill screen-tracking gaps from Android\'s history</string>
+    <string name="settings_usage_access_description">If the app is closed while tracking, the time it missed is unknown. With Usage access it is read back from Android\'s own record of the screen, up to a day old. Opens the system page.</string>
+    <!-- The day filled in is a weekday's full name in the phone's language. -->
+    <string name="settings_week_start_title">Start the week on %1$s</string>
+    <string name="settings_week_start_description">For the screen tracker\'s weekly totals and its calendar. Off, the week starts on %1$s, as your region has it.</string>
+    <string name="settings_many_timers_title">Many timers</string>
+    <string name="settings_many_timers_description">Adds a list of every timer above the pages, opened from the button in a timer\'s top corner or by pinching a page.</string>
+    <string name="settings_many_timers_dock_title">Also show the dock</string>
+    <string name="settings_many_timers_dock_description">Off, the list is the way from one timer to another, and the settings are opened from it.</string>
+    <string name="settings_several_alarms_title">Several alarms</string>
+    <string name="settings_several_alarms_description">The alarm page lists your alarms. Off, it is one alarm, and only that one rings.</string>
+    <string name="settings_sort_alarms_title">Sort alarms by time</string>
+    <string name="settings_sort_alarms_description">Earliest first, moving as times change. Off, they stay in the order you made or dragged them.</string>
+    <string name="settings_pure_background_title">Pure black background</string>
+    <string name="settings_pure_background_description">True black in dark mode, plain white in light. On an OLED screen a black pixel is simply off.</string>
+    <string name="settings_notifications_title">Enable notifications</string>
+    <string name="settings_notifications_description">Running timers show in the notification shade, with controls. Each can be kept out from the back of its corner. The screen tracker always shows: its notification is what keeps it tracking.</string>
+    <string name="settings_countdown_ring_for_title">Countdowns stop ringing after</string>
+    <string name="settings_countdown_ring_for_description">For a countdown set to ring until stopped, if nobody stops it. It stays at zero, quietly, until it is.</string>
+    <string name="settings_alarms_heading">Alarms</string>
+    <string name="settings_alarm_ring_for_title">Stop ringing after</string>
+    <string name="settings_alarm_ring_for_description">If nobody stops or snoozes it. A missed-alarm notice says it rang.</string>
+    <string name="settings_snooze_title">Snooze for</string>
+    <string name="settings_snooze_description">How long Snooze waits before ringing again.</string>
+    <string name="settings_rising_volume_title">Rising volume</string>
+    <string name="settings_preview_muted_title">Silent previews</string>
+    <string name="settings_preview_muted_description">An alarm\'s preview opens without its sound. The preview\'s own mute button changes this too.</string>
+    <string name="settings_annoying_alarms_title">Annoying alarms</string>
+    <string name="settings_annoying_alarms_description">Please don\'t enable this</string>
+    <string name="settings_photo_colours_title">Colours from the photo</string>
+    <string name="settings_photo_colours_description">A photo background turns the screen light or dark to match it. Ring only keeps previews in the phone\'s light or dark.</string>
+    <string name="settings_photo_colours_always">Always</string>
+    <string name="settings_photo_colours_ring_only">Ring only</string>
+    <string name="settings_photo_colours_never">Never</string>
+    <string name="settings_rising_volume_description">Starts quiet and rises to the alarm volume over half a minute. Off, it rings at full volume from the start.</string>
+    <string name="settings_finish_track_title">Finish the song</string>
+    <string name="settings_finish_track_description">When the time above is up, a song still playing plays to its end before the alarm stops. A short sound rings the whole time either way.</string>
+    <!-- A length to choose, on a button: so many minutes, or never. -->
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_never">Never</string>
+
+    <!-- The overview, the list of every timer above the pages. -->
+    <string name="overview_title">Timers</string>
+    <string name="overview_group_stopwatches">Stopwatches</string>
+    <string name="overview_group_countdowns">Countdowns</string>
+    <string name="overview_group_pairs">Dual stopwatches</string>
+    <string name="overview_group_alarms">Alarms</string>
+    <string name="overview_new_stopwatch">New stopwatch</string>
+    <string name="overview_new_countdown">New countdown</string>
+    <string name="overview_new_pair">New dual stopwatch</string>
+    <string name="overview_new_alarm">New alarm</string>
+    <string name="overview_edit">Edit timers</string>
+    <string name="overview_done_editing">Done editing</string>
+    <string name="overview_make_alarm">Make an alarm</string>
+    <!-- For a screen reader; the name filled in is the timer's own, or its kind's. -->
+    <string name="overview_start_timer">Start %1$s</string>
+    <string name="overview_pause_timer">Pause %1$s</string>
+    <string name="overview_reset_timer">Reset %1$s</string>
+    <string name="overview_swap_timer">Swap %1$s</string>
+    <!-- Edit mode's switch: whether a timer's page is shown. -->
+    <string name="overview_switch_on">Switch %1$s on</string>
+    <string name="overview_switch_off">Switch %1$s off</string>
+    <!-- An alarm's switch: whether it rings. -->
+    <string name="overview_turn_on">Turn %1$s on</string>
+    <string name="overview_turn_off">Turn %1$s off</string>
+    <string name="overview_delete">Delete %1$s</string>
+    <string name="overview_delete_confirm">Tap again to delete %1$s</string>
+
+    <!-- The alarm's page. -->
+    <string name="alarm_picker_title">Ring at</string>
+    <!-- Under the wheel; what is filled in is one of the "in…" lengths below. -->
+    <string name="alarm_rings_until">Rings %1$s</string>
+    <string name="alarm_none_yet">No alarm yet</string>
+    <string name="alarm_off">Off</string>
+    <string name="alarm_change_time">Change the time</string>
+    <string name="alarm_turn_on">Turn the alarm on</string>
+    <string name="alarm_turn_off">Turn the alarm off</string>
+    <string name="alarm_preview">Preview</string>
+    <string name="alarm_preview_description">Show the ring screen</string>
+    <!-- The alarms sharing this one's time, under its days: one of them is drawn to ring. -->
+    <plurals name="alarm_set_description">
+        <item quantity="one">%1$d alarm at this time</item>
+        <item quantity="other">%1$d alarms at this time, one drawn to ring</item>
+    </plurals>
+    <string name="alarm_set_show">Show the alarms at this time</string>
+    <string name="alarm_set_hide">Put them away</string>
+    <string name="alarm_set_choose">Ring this one next time</string>
+    <string name="alarm_set_unchoose">Leave next time to the draw</string>
+    <string name="alarm_set_open">Open this alarm</string>
+    <string name="alarm_set_selected">Selected</string>
+    <string name="alarm_set_skipped">Skipped</string>
+    <string name="alarm_duplicate">Duplicate this alarm</string>
+    <string name="alarm_group_mark">Linked with other alarms</string>
+    <string name="overview_folder_open">Show the alarms in %1$s</string>
+    <string name="overview_folder_close">Hide the alarms in %1$s</string>
+    <string name="alarm_set_differs">Differs from the other alarms at this time</string>
+    <string name="alarm_vibrate_on">Vibrate</string>
+    <string name="alarm_vibrate_off">Don\'t vibrate</string>
+    <string name="alarm_vibrate_on_description">Vibrate while ringing</string>
+    <string name="alarm_vibrate_off_description">Ring without vibrating</string>
+    <string name="alarm_notice_day">24h</string>
+    <string name="alarm_notice_short">2h</string>
+    <string name="alarm_notice_to_short">Notify 2h before</string>
+    <string name="alarm_notice_to_day">Notify a day before</string>
+    <string name="alarm_notice_day_description">Shown in notifications a day before it rings</string>
+    <string name="alarm_notice_short_description">Shown in notifications two hours before it rings</string>
+    <!-- A day's toggle, for a screen reader: whether the alarm rings on it every week. -->
+    <string name="alarm_day_repeats">Repeats</string>
+    <string name="alarm_day_once">Does not repeat</string>
+    <string name="alarm_once">Once</string>
+    <string name="alarm_every_day">Every day</string>
+    <!-- How long until an alarm rings, rounded up to the minute; past a day the minutes are left out. -->
+    <string name="alarm_until_under_a_minute">in less than a minute</string>
+    <plurals name="alarm_until_minutes">
+        <item quantity="one">in a minute</item>
+        <item quantity="other">in %1$d min</item>
+    </plurals>
+    <string name="alarm_until_hours">in %1$d h</string>
+    <string name="alarm_until_hours_minutes">in %1$d h %2$d min</string>
+    <plurals name="alarm_until_days">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
+    </plurals>
+    <plurals name="alarm_until_days_hours">
+        <item quantity="one">in %1$d day %2$d h</item>
+        <item quantity="other">in %1$d days %2$d h</item>
+    </plurals>
+
+    <!-- An alarm's ring: the looks and backgrounds its preview offers, and the ringing screen. -->
+    <string name="ring_look_surprise">Surprise me</string>
+    <string name="ring_look_none">No ring</string>
+    <string name="ring_look_breathing">Breathing</string>
+    <string name="ring_look_filling">Filling</string>
+    <string name="ring_look_spaghetti">Spaghetti</string>
+    <string name="ring_look_squiggles">Squiggles</string>
+    <string name="ring_look_clouds">Clouds</string>
+    <string name="ring_background_choose_photo">Choose a photo</string>
+    <string name="ring_background_change_photo">Change the photo</string>
+    <string name="ring_background_plain">Plain</string>
+    <string name="ring_background_light">Light</string>
+    <string name="ring_background_sunrise">Sunrise</string>
+    <string name="ring_background_glow">Glow</string>
+    <string name="ring_background_dark">Dark</string>
+    <string name="ring_background_dawn">Fade into day</string>
+    <string name="ring_background_dawn_photo">Fade into the photo</string>
+    <string name="ring_background_transitions">Night to day</string>
+    <string name="ring_background_transitions_back">Back to backgrounds</string>
+    <string name="ring_effect_none">No effect</string>
+    <string name="ring_background_drift">Drift</string>
+    <string name="ring_background_lava">Lava lamp</string>
+    <string name="ring_effect_wallpaper">Wallpaper</string>
+    <string name="ring_background_photo">Photo</string>
+    <!-- Under Snooze on the ringing screen: the whole screen is pulled up to stop the alarm. -->
+    <string name="ring_pull_to_stop">Pull up to stop</string>
+    <string name="ring_pull_for_challenge">Pull up for the challenge</string>
+    <string name="ring_pull_to_exit_preview">Pull up to exit preview</string>
+    <string name="ring_preview_mute">Mute</string>
+    <string name="ring_preview_unmute">Play the sound</string>
+    <!-- The bar on the ring screen's preview that moves it through the ring's build. -->
+    <string name="ring_scrub_description">How far the ring has built</string>
+    <!-- The preview's customize pill, and the beads it opens into, one per thing it changes. -->
+    <string name="ring_customize">Customize</string>
+    <string name="ring_customize_close">Close customizing</string>
+    <string name="ring_part_look">Look</string>
+    <string name="ring_part_background">Background</string>
+    <string name="ring_part_effects">Effects</string>
+    <string name="ring_part_colour">Colour</string>
+    <string name="ring_part_sound">Sound</string>
+    <string name="ring_part_math">Math</string>
+    <string name="ring_math_on">Ask for problems before stopping</string>
+    <string name="ring_math_off">Stop without problems</string>
+    <string name="ring_math_on_short">On</string>
+    <string name="ring_math_off_short">Off</string>
+    <string name="ring_math_operations">Arithmetic type</string>
+    <string name="ring_math_add">Addition</string>
+    <string name="ring_math_subtract">Subtraction</string>
+    <string name="ring_math_multiply">Multiplication</string>
+    <string name="ring_math_digits">Digit count</string>
+    <string name="ring_math_digits_title">Digit count · %d</string>
+    <string name="ring_math_count">Problem count</string>
+    <string name="ring_math_count_title">Problem count · %d</string>
+    <string name="ring_math_try">Try</string>
+    <string name="ring_math_show">Show the problems</string>
+    <string name="ring_math_check">Check the answer</string>
+    <string name="ring_math_delete">Delete a digit</string>
+    <string name="ring_math_progress">Problem %1$d of %2$d</string>
+
+    <!-- What a timer rings with: the tile, its menu, and the drawer of apps that hand over a sound. -->
+    <string name="sound_choose">Choose sound</string>
+    <string name="sound_choose_description">Choose the sound</string>
+    <string name="sound_play">Play the sound</string>
+    <string name="sound_stop">Stop the sound</string>
+    <string name="sound_use_default">Use the default sound</string>
+    <!-- Opens the system's own picker of alarm sounds. -->
+    <string name="sound_system_picker">Alarm sounds</string>
+    <!-- The app filled in is the one starred to be offered first. -->
+    <string name="sound_from_app">From %1$s</string>
+    <string name="sound_from_an_app">From an app</string>
+    <string name="sound_from_another_app">From another app</string>
+    <string name="sound_drawer_title">Choose a sound with</string>
+    <string name="sound_no_apps">No app on this phone offers sounds</string>
+    <string name="sound_star_app">Offer %1$s first</string>
+    <string name="sound_unstar_app">Stop offering %1$s first</string>
+    <string name="sound_unreadable">That app did not let the sound be read</string>
+    <!-- Names for a sound that carries none of its own. -->
+    <string name="sound_untitled">A sound of your own</string>
+    <string name="sound_default">Default alarm sound</string>
+
+    <!-- The missed-alarm notice's text: the time, then the alarms' names; then when it rings again, if it snoozed itself. -->
+    <string name="notification_missed_alarm_named">%1$s · %2$s</string>
+    <string name="notification_missed_alarm_again">%1$s · rings again at %2$s</string>
+
+    <!-- A timer's colour: the tile on its corner back, and the swatches it unrolls, named for a screen reader. -->
+    <string name="colour_open">Colour</string>
+    <string name="colour_close">Close colours</string>
+    <string name="colour_default">Default</string>
+    <string name="colour_custom">Custom colour</string>
+    <string name="colour_photo">Photo\'s colour</string>
+    <string name="colour_red">Red</string>
+    <string name="colour_pink">Pink</string>
+    <string name="colour_purple">Purple</string>
+    <string name="colour_deep_purple">Deep purple</string>
+    <string name="colour_indigo">Indigo</string>
+    <string name="colour_blue">Blue</string>
+    <string name="colour_light_blue">Light blue</string>
+    <string name="colour_cyan">Cyan</string>
+    <string name="colour_teal">Teal</string>
+    <string name="colour_green">Green</string>
+    <string name="colour_light_green">Light green</string>
+    <string name="colour_lime">Lime</string>
+    <string name="colour_yellow">Yellow</string>
+    <string name="colour_amber">Amber</string>
+    <string name="colour_orange">Orange</string>
+    <string name="colour_deep_orange">Deep orange</string>
+    <!-- The custom colour picker's ring of hues, for a screen reader. -->
+    <string name="colour_hue">Hue</string>
+
+    <!-- The staring contest: what it says when every page is switched off. -->
+    <string name="egg_now_what">...now what?</string>
+    <string name="egg_staring_contest">Now it\'s a staring contest...</string>
+    <!-- The time filled in is hours, minutes and seconds, as 00:12:34. -->
+    <string name="egg_looking_for">You have been looking at this screen for %1$s</string>
+</resources>

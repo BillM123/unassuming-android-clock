@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Debug-only manifest. Everything here is merged into the debug build and into no other, so the
+      exported receiver below cannot reach a release APK. An exported receiver with no permission
+      guard would be a real hole in a shipped app; here it is the point, since `adb shell am
+      broadcast` is the only thing that ever sends to it.
+    -->
+    <application>
+        <receiver
+            android:name=".debug.SampleDataReceiver"
+            android:enabled="true"
+            android:exported="true" />
+
+        <!-- Experiment: a Shizuku daemon watching for a force stop (ShizukuWatch.kt). -->
+        <receiver
+            android:name=".debug.ShizukuWatchReceiver"
+            android:enabled="true"
+            android:exported="true" />
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+    </application>
+
+</manifest>

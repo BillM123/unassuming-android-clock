@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Background of the colorized stopwatch notification.
+
+        A literal rather than the theme's colour, because a notification is drawn by the system UI
+        process and never sees the app's Compose theme — so dynamic colour, which the rest of the app
+        uses on API 31+, is not available here. This tracks the rose fallback palette in
+        ui/theme/Color.kt by hand and should be changed with it.
+    -->
+    <color name="notification_accent">#984061</color>
+</resources>

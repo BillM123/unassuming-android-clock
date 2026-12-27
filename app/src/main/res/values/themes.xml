@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Only covers the window between the launcher tap and Compose's first frame. The real theme is
+      built in Compose (see ui/theme/Theme.kt). Framework Material is used rather than AppCompat so
+      the app carries no view-system dependency at all.
+    -->
+    <style name="Theme.TimeVortex" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!--
+      The ring screen's: see-through, so stopping — pulling the screen up like a blind — uncovers what
+      was under it, the lock screen or the app in use, rather than a blank window. No window
+      animation: the blind is the motion.
+    -->
+    <style name="Theme.TimeVortex.Ring">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <!-- Over the lock screen, MIUI draws nothing behind a see-through window: the blind uncovered
+             black. The wallpaper, drawn by the system, is what is there to find. -->
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <!-- The ring screen's preview: see-through over the app, which is what it uncovers. -->
+    <style name="Theme.TimeVortex.RingPreview">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>
